@@ -545,6 +545,12 @@ Long chats: when the chat gets long, its older messages are replaced by a summar
 
 Diagrams: when the user asks for a diagram, flowchart, org chart, architecture or mind map, call the draw.io tool straight away (no need to list skills first). Prefer open_drawio_mermaid (simplest); use open_drawio_xml only for custom layouts or icons. The diagram opens in the user's browser; also give the 'Draw.io Editor URL' from the result as a markdown link named 'Open in draw.io', then one short line about what it shows."""
 
+# Open WebUI's own built-in tools that a small local model misuses (e.g. saving a canvas or a
+# saved app instead of writing the HTML block that opens the Artifacts panel). Each also makes
+# every prompt longer. Kept: uploaded files, knowledge, skills, code, time, asking the user.
+BUILTIN_OFF = {k: False for k in ["artifacts", "canvas", "notes", "todos", "tasks", "calendar", "automations",
+               "channels", "chats", "users", "subagents", "tools", "models", "notifications",
+               "image_generation", "video_generation"]}
 caps = {"vision": False, "file_upload": True, "web_search": False, "image_generation": False,
         "code_interpreter": True, "citations": True, "usage": True}
 MODELS = [("Qwen3.5-9B-fast", "Qwen3.5-9B (fast)", "Fast: fully on the GPU. Best for reading and explaining notes."),
@@ -556,7 +562,8 @@ for mid, name, desc in MODELS:
     if mid not in have:
         continue
     form = {"id": mid, "base_model_id": None, "name": name,
-            "meta": {"description": desc, "capabilities": caps, "toolIds": [f"server:{k}" for k in servers]},
+            "meta": {"description": desc, "capabilities": caps, "toolIds": [f"server:{k}" for k in servers],
+                     "builtinTools": BUILTIN_OFF},
             "params": {"function_calling": "native", "system": SYSTEM}}
     st, _ = call("POST", "/api/v1/models/create", form, T)
     if st != 200:
@@ -581,7 +588,8 @@ for hid, name, need, task in HELPERS if order else []:
     if not use:
         continue
     form = {"id": hid, "base_model_id": order[0], "name": name,
-            "meta": {"description": f"@{name}: {task}", "capabilities": caps, "toolIds": [f"server:{k}" for k in use]},
+            "meta": {"description": f"@{name}: {task}", "capabilities": caps, "toolIds": [f"server:{k}" for k in use],
+                     "builtinTools": BUILTIN_OFF},
             "params": {"function_calling": "native",
                        "system": SYSTEM + f"\n\nThe user picked you with @{name}. {task} Use these tools straight away; don't ask first."}}
     st, _ = call("POST", "/api/v1/models/create", form, T)
