@@ -1,0 +1,13 @@
+# Never commit keys, sign-ins, chats, models or logs.
+.search-key
+.notion-key
+*.key
+.env
+.mcp-auth/
+.open-webui/
+*.gguf
+models/
+llama.cpp/
+ai-logs/
+*.log
+mcpo.json
