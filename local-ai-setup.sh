@@ -567,6 +567,28 @@ if st == 200 and order:
     cur.update({"DEFAULT_MODELS": order[0], "MODEL_ORDER_LIST": order})
     print("default model", call("POST", "/api/v1/configs/models", cur, T)[0])
 
+# 2b. @ helpers: type @draw.io, @Web, @Notion, @Browser or @Files in any chat to answer
+#     with just that connector (like @-mentioning an app in ChatGPT). Built on the fast model.
+HELPERS = [  # id, name, connectors, what to do
+    ("drawio", "draw.io", ["drawio"], "Draw the diagram the user asks for with the draw.io tool."),
+    ("web", "Web", ["tavily", "fetch"], "Answer from the web: search with tavily_search, read pages with tavily_extract or fetch, and cite the links."),
+    ("notion", "Notion", ["notion"], "Answer from the user's Notion: search first, then fetch the pages you need."),
+    ("browser", "Browser", ["browser"], "Do the task in the browser with the browser tools."),
+    ("files", "Files", ["files"], "Work with the user's files folder using the file tools."),
+]
+for hid, name, need, task in HELPERS if order else []:
+    use = [k for k in need if k in servers]
+    if not use:
+        continue
+    form = {"id": hid, "base_model_id": order[0], "name": name,
+            "meta": {"description": f"@{name}: {task}", "capabilities": caps, "toolIds": [f"server:{k}" for k in use]},
+            "params": {"function_calling": "native",
+                       "system": SYSTEM + f"\n\nThe user picked you with @{name}. {task} Use these tools straight away; don't ask first."}}
+    st, _ = call("POST", "/api/v1/models/create", form, T)
+    if st != 200:
+        st, _ = call("POST", f"/api/v1/models/model/update?id={hid}", form, T)
+    print("@" + name, st)
+
 # 3. Automatic compaction (like Claude's compact)
 TEMPLATE = """### Task:
 Write a summary of the older part of this chat. It replaces those messages, so anything you leave out is forgotten for good.

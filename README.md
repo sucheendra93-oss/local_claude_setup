@@ -9,6 +9,7 @@ One script that sets up a private, local ChatGPT/Claude-style assistant on **Ubu
 | Models | Qwen3.5-9B (fast) and, if the machine has enough memory, Qwen3.6-35B-A3B (smart), served by llama.cpp (CUDA or Metal) with 64k context |
 | Chat app | Open WebUI at http://localhost:3000, no login, model picker |
 | Connectors | Web page reading, Tavily web search, Notion (read-only), files in one folder, a visible browser (Playwright), draw.io diagrams |
+| @ mentions | Type `@draw.io`, `@Web`, `@Notion`, `@Browser` or `@Files` in any chat to answer with just that connector |
 | Extras | Automatic compaction of long chats, a "Loading / Reading / Writing" status line, artifacts, code running, a `simple-explainer` skill |
 
 ## Install
